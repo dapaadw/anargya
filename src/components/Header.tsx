@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -198,32 +198,59 @@ export function Header() {
         </motion.div>
 
         {/* Mobile dropdown */}
-        {menuOpen && (
-          <nav
-            aria-label="Mobile"
-            className={`mx-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]/95 p-4 shadow-xl backdrop-blur-md md:hidden ${
-              scrolled ? "mt-6 max-w-[940px]" : "mt-2 max-w-[1280px]"
-            }`}
-          >
-            <ul className="flex flex-col gap-2">
-              {NAV_LINKS.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`block rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
-                      activeId === item.id
-                        ? "bg-[var(--surface)] text-[var(--fg)]"
-                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        <AnimatePresence initial={false}>
+          {menuOpen && (
+            <motion.nav
+              key="mobile-nav"
+              aria-label="Mobile"
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, height: 0, y: -8 }
+              }
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, height: "auto", y: 0 }
+              }
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, height: 0, y: -8 }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.01 }
+                  : {
+                      height: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 0.24, ease: "easeOut" },
+                      y: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+                    }
+              }
+              className={`mx-auto overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg)]/95 shadow-xl backdrop-blur-md md:hidden ${
+                scrolled ? "mt-6 max-w-[940px]" : "mt-2 max-w-[1280px]"
+              }`}
+            >
+              <ul className="flex flex-col gap-2 p-4">
+                {NAV_LINKS.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      onClick={() => handleNavClick(item.id)}
+                      className={`block rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
+                        activeId === item.id
+                          ? "bg-[var(--surface)] text-[var(--fg)]"
+                          : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );

@@ -98,7 +98,7 @@ export function ExperienceDeck() {
         className="mt-12 focus-visible:outline-none"
       >
         {/* Centered focus stage with subtle side peek */}
-        <div className="relative overflow-hidden py-4 md:[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+        <div className="relative overflow-x-clip py-6 md:[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
           <div className="relative mx-auto grid w-[88%] max-w-[720px] items-stretch sm:w-[82%] lg:w-full">
             {EXPERIENCE.map((entry, idx) => {
               const offset = idx - activeIndex;
@@ -127,7 +127,7 @@ export function ExperienceDeck() {
                     if (!isActive) setActiveIndex(idx);
                   }}
                   style={{ zIndex: isActive ? 20 : 10 }}
-                  className={`col-start-1 row-start-1 select-none rounded-[24px] border bg-[var(--surface)] p-6 shadow-2xl transition-colors sm:p-8 ${
+                  className={`col-start-1 row-start-1 select-none rounded-[24px] border bg-[var(--surface)] p-6 shadow-sm transition-colors dark:shadow-2xl sm:p-8 ${
                     isActive
                       ? "cursor-grab border-[var(--border-strong)] active:cursor-grabbing"
                       : "cursor-pointer border-[var(--border)] hover:opacity-65"

@@ -91,7 +91,7 @@ export function MagneticDotField() {
       ctx.clearRect(0, 0, width, height);
       const isDark = document.documentElement.classList.contains("dark");
       const rgb = isDark ? "244, 244, 244" : "17, 17, 17";
-      ctx.fillStyle = `rgba(${rgb}, 0.32)`;
+      ctx.fillStyle = `rgba(${rgb}, ${isDark ? 0.32 : 0.42})`;
       for (const dot of dots) {
         ctx.beginPath();
         ctx.arc(dot.ox, dot.oy, 1.75, 0, Math.PI * 2);
@@ -211,9 +211,10 @@ export function MagneticDotField() {
       }
 
       // Draw dots
+      const baseAlpha = isDark ? 0.26 : 0.36;
       for (const dot of dots) {
         const radius = 1.6 + dot.energy * 1.8;
-        const alpha = 0.26 + dot.energy * 0.68;
+        const alpha = Math.min(1, baseAlpha + dot.energy * 0.68);
         ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(dot.ox + dot.dx, dot.oy + dot.dy, radius, 0, Math.PI * 2);

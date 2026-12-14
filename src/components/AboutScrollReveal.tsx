@@ -43,9 +43,72 @@ export function AboutScrollReveal() {
   const portraitLeft = useTransform(progress, [0.3, 0.72], ["50%", "0%"]);
   const portraitX = useTransform(progress, [0.3, 0.72], ["-50%", "0%"]);
 
-  // Phase 3 (0.58 -> 0.84): Simplified bio appears on right
+  // Phase 3 (0.58 -> 0.84): Simplified bio appears on right (desktop) / below (mobile)
   const bioOpacity = useTransform(progress, [0.58, 0.84], [0, 1]);
   const bioX = useTransform(progress, [0.58, 0.84], [32, 0]);
+  const mobileCardY = useTransform(progress, [0, 0.28, 0.72], [110, 44, 0]);
+  const mobileBioY = useTransform(progress, [0.58, 0.84], [24, 0]);
+
+  const flipCardFaces = (
+    <>
+      {/* Front Face: Swiss Typographic "IT Undergraduate" Card */}
+      <div
+        style={{
+          backfaceVisibility: "hidden",
+          backgroundImage:
+            "radial-gradient(var(--grid-dot) 1px, transparent 1px)",
+          backgroundSize: "18px 18px",
+        }}
+        className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-7 lg:p-8 ${
+          isSettled ? "hidden" : ""
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-[var(--border)] pb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-subtle)] lg:pb-4">
+          <span>01 / PROFILE</span>
+          <span>UB &apos;28</span>
+        </div>
+
+        <div className="my-auto py-3 lg:py-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--fg-subtle)] lg:text-[11px]">
+            {PROFILE.name}
+          </p>
+          <p className="mt-2.5 text-3xl font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--fg)] sm:text-4xl lg:mt-3 lg:text-[2.65rem]">
+            IT
+            <br />
+            <span className="font-editorial italic font-normal">Undergraduate</span>
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)] lg:pt-4">
+          <span>MALANG, ID</span>
+          <span>SCROLL ↻</span>
+        </div>
+      </div>
+
+      {/* Back Face: Full Color */}
+      <div
+        style={
+          isSettled
+            ? undefined
+            : {
+                backfaceVisibility: "hidden",
+                transform: "rotateY(180deg)",
+              }
+        }
+        className="absolute inset-0 overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)]"
+      >
+        <Image
+          src="/images/portrait.jpg"
+          alt={PROFILE.name}
+          fill
+          sizes="(max-width: 1024px) 260px, 370px"
+          quality={90}
+          loading="eager"
+          className="object-cover object-[50%_68%]"
+        />
+      </div>
+    </>
+  );
 
   const bioContent = (
     <div className="space-y-6">
@@ -94,9 +157,19 @@ export function AboutScrollReveal() {
     <section
       ref={trackRef}
       id="about-story"
-      className="relative scroll-mt-24 border-t border-[var(--border)] lg:h-[200vh]"
+      className={
+        shouldReduceMotion
+          ? "relative scroll-mt-24 border-t border-[var(--border)]"
+          : "relative h-[190vh] scroll-mt-24 border-t border-[var(--border)] lg:h-[200vh]"
+      }
     >
-      <div className="py-20 lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:items-center lg:py-16">
+      <div
+        className={
+          shouldReduceMotion
+            ? "py-20 lg:py-16"
+            : "sticky top-0 flex min-h-screen items-center pt-20 pb-10 lg:py-16"
+        }
+      >
         {shouldReduceMotion ? (
           <div className="mx-auto flex w-full max-w-[920px] flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-14">
             <div className="w-full max-w-[360px] shrink-0 lg:w-[clamp(300px,28vw,370px)]">
@@ -116,22 +189,34 @@ export function AboutScrollReveal() {
           </div>
         ) : (
           <>
-            {/* Mobile static full-color portrait + bio */}
-            <div className="grid w-full grid-cols-1 items-center gap-12 lg:hidden">
-              <div className="flex justify-center">
-                <div className="relative aspect-[0.877] w-full max-w-[360px] overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
-                  <Image
-                    src="/images/portrait.jpg"
-                    alt={PROFILE.name}
-                    fill
-                    sizes="(max-width: 1024px) 360px, 370px"
-                    quality={90}
-                    loading="eager"
-                    className="object-cover object-[50%_68%]"
-                  />
-                </div>
-              </div>
-              <div>{bioContent}</div>
+            {/* Mobile scroll-scrubbed portrait flip + bio */}
+            <div className="mx-auto flex w-full max-w-[440px] flex-col items-center gap-6 lg:hidden">
+              <motion.div
+                style={{
+                  y: mobileCardY,
+                  perspective: isSettled ? undefined : "1200px",
+                }}
+                className="w-[min(68vw,260px)]"
+              >
+                <motion.div
+                  style={{
+                    opacity: portraitOpacity,
+                    scale: portraitScale,
+                    rotateY: isSettled ? 0 : portraitRotateY,
+                    transformStyle: isSettled ? undefined : "preserve-3d",
+                  }}
+                  className="relative aspect-[0.877] w-full rounded-[24px] shadow-2xl"
+                >
+                  {flipCardFaces}
+                </motion.div>
+              </motion.div>
+
+              <motion.div
+                style={{ opacity: bioOpacity, y: mobileBioY }}
+                className="w-full"
+              >
+                {bioContent}
+              </motion.div>
             </div>
 
             {/* Desktop 3-stage scroll-scrubbed portrait (Bottom Literal Center -> Flip + Slide Left -> Bio Reveal) */}
@@ -154,62 +239,7 @@ export function AboutScrollReveal() {
                   }}
                   className="relative aspect-[0.877] w-full rounded-[24px] shadow-2xl"
                 >
-                  {/* Front Face: Swiss Typographic "IT Undergraduate" Card */}
-                  <div
-                    style={{
-                      backfaceVisibility: "hidden",
-                      backgroundImage:
-                        "radial-gradient(var(--grid-dot) 1px, transparent 1px)",
-                      backgroundSize: "18px 18px",
-                    }}
-                    className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] p-7 sm:p-8 ${
-                      isSettled ? "hidden" : ""
-                    }`}
-                  >
-                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
-                      <span>01 / PROFILE</span>
-                      <span>UB &apos;28</span>
-                    </div>
-
-                    <div className="my-auto py-4">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--fg-subtle)]">
-                        {PROFILE.name}
-                      </p>
-                      <p className="mt-3 text-4xl font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--fg)] sm:text-[2.65rem]">
-                        IT
-                        <br />
-                        <span className="font-editorial italic font-normal">Undergraduate</span>
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
-                      <span>MALANG, ID</span>
-                      <span>SCROLL ↻</span>
-                    </div>
-                  </div>
-
-                  {/* Back Face: Full Color */}
-                  <div
-                    style={
-                      isSettled
-                        ? undefined
-                        : {
-                            backfaceVisibility: "hidden",
-                            transform: "rotateY(180deg)",
-                          }
-                    }
-                    className="absolute inset-0 overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)]"
-                  >
-                    <Image
-                      src="/images/portrait.jpg"
-                      alt={PROFILE.name}
-                      fill
-                      sizes="(max-width: 1024px) 360px, 370px"
-                      quality={90}
-                      loading="eager"
-                      className="object-cover object-[50%_68%]"
-                    />
-                  </div>
+                  {flipCardFaces}
                 </motion.div>
               </motion.div>
 

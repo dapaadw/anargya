@@ -452,7 +452,7 @@ export function SkillsShowcase() {
             >
               <Link
                 href={`/projects/${selectedProject}`}
-                className="flex flex-col items-center rounded-2xl border border-[var(--fg)] bg-[var(--bg)]/95 px-5 py-2.5 text-center shadow-[0_0_32px_rgba(255,255,255,0.14)] backdrop-blur-md transition-transform hover:scale-105"
+                className="flex flex-col items-center rounded-2xl border border-[var(--fg)] bg-[var(--bg)]/95 px-5 py-2.5 text-center shadow-[0_6px_24px_rgba(17,17,17,0.12)] backdrop-blur-md transition-transform hover:scale-105 dark:shadow-[0_0_32px_rgba(255,255,255,0.14)]"
               >
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
                   {matchingIndices.length} Skills · Case Study ↗
@@ -531,7 +531,7 @@ export function SkillsShowcase() {
                   aria-pressed={selectedSkill === skill.name}
                   className={`flex items-center gap-2.5 rounded-full border px-3.5 py-2 backdrop-blur-md transition-colors duration-200 ${
                     layout.highlighted
-                      ? "border-[var(--fg)] bg-[var(--surface-hover)] shadow-[0_0_24px_rgba(255,255,255,0.16)]"
+                      ? "border-[var(--fg)] bg-[var(--surface-hover)] shadow-[0_4px_20px_rgba(17,17,17,0.12)] dark:shadow-[0_0_24px_rgba(255,255,255,0.16)]"
                       : "border-[var(--border-strong)] bg-[var(--surface)]/90 hover:border-[var(--fg)] hover:bg-[var(--surface-hover)]"
                   }`}
                 >
@@ -574,63 +574,68 @@ export function SkillsShowcase() {
         })}
       </div>
 
-      {/* Interactive Project-Link Detail Bar */}
-      <div
-        aria-live="polite"
-        className="mt-5 flex min-h-[56px] flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3.5"
-      >
-        {activeSkillObj ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2.5 text-sm">
-              <span className="font-mono text-xs font-medium uppercase tracking-wider text-[var(--fg)]">
-                {activeSkillObj.name}
-              </span>
-              {activeSkillObj.usageNote && (
-                <span className="text-xs text-[var(--fg-muted)]">
-                  · {activeSkillObj.usageNote}
-                </span>
-              )}
-            </div>
+      {/* Interactive Project-Link Detail Bar (reserved height prevents layout shift) */}
+      <div aria-live="polite" className="mt-5 min-h-[60px]">
+        <AnimatePresence mode="wait">
+          {(activeSkillObj || selectedProjectObj) && (
+            <motion.div
+              key={activeSkillObj ? `skill-${activeSkillObj.name}` : `proj-${selectedProjectObj?.slug}`}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              transition={{ duration: shouldReduceMotion ? 0.01 : 0.2, ease: "easeOut" }}
+              className="flex min-h-[56px] flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3.5"
+            >
+              {activeSkillObj ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                    <span className="font-mono text-xs font-medium uppercase tracking-wider text-[var(--fg)]">
+                      {activeSkillObj.name}
+                    </span>
+                    {activeSkillObj.usageNote && (
+                      <span className="text-xs text-[var(--fg-muted)]">
+                        · {activeSkillObj.usageNote}
+                      </span>
+                    )}
+                  </div>
 
-            {activeSkillObj.projects && activeSkillObj.projects.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                  Used in:
-                </span>
-                {activeSkillObj.projects.map((slug) => (
+                  {activeSkillObj.projects && activeSkillObj.projects.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                        Used in:
+                      </span>
+                      {activeSkillObj.projects.map((slug) => (
+                        <Link
+                          key={slug}
+                          href={`/projects/${slug}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1 font-mono text-[11px] text-[var(--fg)] transition-colors hover:border-[var(--fg)] hover:bg-[var(--fg)] hover:text-[var(--bg)]"
+                        >
+                          {PROJECT_LABELS[slug]} →
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : selectedProjectObj ? (
+                <>
+                  <p className="font-mono text-xs text-[var(--fg-muted)]">
+                    Showing <span className="text-[var(--fg)]">{matchingIndices.length}</span>{" "}
+                    skills used in{" "}
+                    <span className="text-[var(--fg)]">
+                      {PROJECT_LABELS[selectedProjectObj.slug]}
+                    </span>
+                  </p>
                   <Link
-                    key={slug}
-                    href={`/projects/${slug}`}
+                    href={`/projects/${selectedProjectObj.slug}`}
                     className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1 font-mono text-[11px] text-[var(--fg)] transition-colors hover:border-[var(--fg)] hover:bg-[var(--fg)] hover:text-[var(--bg)]"
                   >
-                    {PROJECT_LABELS[slug]} →
+                    View case study →
                   </Link>
-                ))}
-              </div>
-            )}
-          </>
-        ) : selectedProjectObj ? (
-          <>
-            <p className="font-mono text-xs text-[var(--fg-muted)]">
-              Showing <span className="text-[var(--fg)]">{matchingIndices.length}</span>{" "}
-              skills used in{" "}
-              <span className="text-[var(--fg)]">
-                {PROJECT_LABELS[selectedProjectObj.slug]}
-              </span>
-            </p>
-            <Link
-              href={`/projects/${selectedProjectObj.slug}`}
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg)] px-3 py-1 font-mono text-[11px] text-[var(--fg)] transition-colors hover:border-[var(--fg)] hover:bg-[var(--fg)] hover:text-[var(--bg)]"
-            >
-              View case study →
-            </Link>
-          </>
-        ) : (
-          <p className="font-mono text-xs text-[var(--fg-subtle)]">
-            Click a project above to pull its skills into orbit, or click any floating skill to
-            inspect it.
-          </p>
-        )}
+                </>
+              ) : null}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );

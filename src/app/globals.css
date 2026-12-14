@@ -11,8 +11,8 @@
   --fg-subtle: #71717a;
   --border: rgba(17, 17, 17, 0.12);
   --border-strong: rgba(17, 17, 17, 0.28);
-  --grid-dot: rgba(17, 17, 17, 0.05);
-  --spotlight: rgba(17, 17, 17, 0.045);
+  --grid-dot: rgba(17, 17, 17, 0.14);
+  --spotlight: rgba(17, 17, 17, 0.095);
   --status-green: #16a34a;
 }
 
