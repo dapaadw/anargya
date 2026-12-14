@@ -1,6 +1,15 @@
-# Daffa Dwika Anargya — Developer Portfolio Starter
+# Daffa Dwika Anargya — Portfolio
 
-Minimal, recruiter-focused developer portfolio built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**, featuring static project case-study routes, theme-aware SVG architecture diagrams, a multi-stage `Dockerfile`, and GitHub Actions CI.
+Personal developer portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**, featuring a monochrome Swiss design system with dark/light theme support, interactive canvas & scroll animations, and static project case-study pages.
+
+## Highlights
+
+- **Interactive Hero:** Editorial typography paired with a custom `MagneticDotField` HTML5 canvas supporting pointer repulsion, ambient harmonic drift, and click ripple waves.
+- **Scroll-Driven Profile:** Scroll-scrubbed 3D card flip (`IT Undergraduate` typographic front → full-color portrait) with a simplified bio reveal across desktop and mobile.
+- **Projects & Case Studies:** Visual alternating showcase with expandable project list and static `/projects/[slug]` routes (`BEM FH Universitas Andalas`, `SIPAS-Malang`, `PelitaDesa AI`, and `Debian Linux Homelab`).
+- **Experience Carousel:** Centered side-peek carousel with drag/swipe gestures, keyboard navigation, and manual controls.
+- **Floating Skills Constellation:** Interactive zero-gravity skill space with official brand logos, cursor parallax, and project-linked orbit clustering.
+- **Resume & Polish:** Integrated `/cv.pdf` download, top-integrated → floating pill navbar morphing, and subtle cursor spotlight.
 
 ## Local Development
 
@@ -19,24 +28,13 @@ npm run typecheck
 npm run build
 ```
 
-## Customization Roadmap
-
-1. **Add Live & Repo Links (`src/data/projects.ts`):**
-   - Fill in `liveUrl` and `repoUrl` for `bem-fh-unand`, `pelitadesa-ai`, and `debian-homelab`.
-2. **Write Your Engineering Decisions (`src/data/projects.ts`):**
-   - Replace the `TODO:` entries in each project's `tradeoffs` array with real technical decisions, debugging lessons, and measurable outcomes you can explain in interviews.
-3. **Optional ATS CV Download:**
-   - Copy `Daffa_Dwika_Anargya_CV_ATS.pdf` into `public/cv.pdf` and add a download button in `src/app/page.tsx` when you want one-click CV downloads directly from the hero.
-4. **Update OpenGraph & Domain Metadata (`src/app/layout.tsx`):**
-   - Add `metadataBase: new URL("https://your-domain.vercel.app")` once deployed.
-
 ## Deployment
 
 ### Vercel (Recommended)
-1. Push this `portfolio/` directory to a GitHub repository.
-2. Import the repository in Vercel and deploy (zero extra config required—`DOCKER_BUILD` is unset so Next.js uses Vercel's native build output).
+1. Push the repository to GitHub.
+2. Import the project in Vercel and deploy (`vercel.json` configures security headers, and `metadataBase` resolves automatically from `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`).
 
-### Docker (Self-Hosted / Debian Homelab)
+### Docker (Self-Hosted)
 ```bash
 docker build -t portfolio .
 docker run --rm -p 3000:3000 portfolio
