@@ -15,8 +15,7 @@ export interface Project {
   problem: string;
   architectureNotes: string[];
   highlights: string[];
-  tradeoffs: string[];
-  // TODO: Add your GitHub repository URLs (and live URLs where public) when ready.
+  tradeoffs?: string[];
   repoUrl?: string;
   liveUrl?: string;
 }
@@ -30,27 +29,21 @@ export const PROJECTS: Project[] = [
     role: "Full-Stack Developer",
     period: "Sep 2026 – Present",
     summary:
-      "Full-stack organizational web platform featuring responsive landing interfaces, relational PostgreSQL data modeling via Prisma ORM, and Vercel deployment pipelines.",
-    stack: ["Next.js", "React", "Prisma ORM", "PostgreSQL", "Vercel"],
+      "Full-stack organizational web platform featuring responsive landing interfaces, interactive media modules, and relational PostgreSQL data modeling via Prisma ORM.",
+    stack: ["Next.js", "React", "Prisma ORM", "PostgreSQL"],
     image: "/images/bem-fh.png",
     imageAlt: "BEM FH Universitas Andalas web platform homepage",
+    repoUrl: "https://github.com/dapaadw/bem-unand",
     liveUrl: "https://fhuk.unand.ac.id/bem/",
     problem:
       "Student executive organizations need a reliable, maintainable web presence to publish official announcements and executive profiles without relying on fragmented static pages.",
     architectureNotes: [
       "Next.js and React handle responsive UI rendering and interactive media modules.",
       "Prisma ORM provides type-safe relational queries against a PostgreSQL database for organizational announcements and executive profiles.",
-      "Hosted on Vercel with configured deployment pipelines and cross-institutional technical coordination.",
     ],
     highlights: [
       "Developed responsive landing page interfaces and interactive media components using Next.js and React.",
       "Architected relational PostgreSQL database schemas and optimized server-side query flows via Prisma ORM to serve organizational announcements and executive profiles.",
-      "Configured deployment pipelines and hosting parameters on Vercel, coordinating cross-institutional technical requirements for seamless remote integration.",
-    ],
-    tradeoffs: [
-      // TODO: Replace with specific technical decisions, metrics, or lessons you learned while building this platform.
-      "TODO: Document schema design choices or query optimizations you made in Prisma.",
-      "TODO: Add a link to the repository if public.",
     ],
   },
   {
@@ -65,6 +58,7 @@ export const PROJECTS: Project[] = [
     image: "/images/sipas-malang.png",
     imageAlt: "SIPAS-Malang waste analytics dashboard with KPI cards and Leaflet map",
     repoUrl: "https://github.com/dapaadw/sipas-malang",
+    liveUrl: "https://sipas-malang.vercel.app",
     problem:
       "Municipal waste reporting from DLH Kota Malang spans 5 districts, 148 facilities, and TPA Supit Urang balance sheets, where missing values (NA) are easily misread as zeros and static annual tables lack district-level interactivity.",
     architectureNotes: [
@@ -105,11 +99,6 @@ export const PROJECTS: Project[] = [
       "Architected and deployed an automated WhatsApp AI chatbot during MMD FILKOM using n8n, WhatsApp API, and Pinecone vector database to digitize village administrative procedures and civil registration checklists in Desa Sidorejo.",
       "Reduced public inquiry processing time by providing rural residents with 24/7 automated access to administrative prerequisites and village document templates.",
     ],
-    tradeoffs: [
-      // TODO: Replace with concrete details about your n8n workflow structure, chunking strategy, or user feedback.
-      "TODO: Describe how you structured document chunks or retrieval accuracy in Pinecone.",
-      "TODO: Add a link to a sanitized workflow diagram or repository if public.",
-    ],
   },
   {
     slug: "debian-homelab",
@@ -128,10 +117,6 @@ export const PROJECTS: Project[] = [
     ],
     highlights: [
       "Maintain a personal Debian Linux server using Docker and Docker Compose to practice containerized deployments and remote networking.",
-    ],
-    tradeoffs: [
-      // TODO: Add your own reflections on what you learned about Linux administration or Docker networking.
-      "TODO: Document a concrete debugging or deployment lesson from maintaining your Debian server.",
     ],
   },
 ];

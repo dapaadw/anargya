@@ -1,8 +1,9 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "./ThemeToggle";
 
 const NAV_LINKS = [
@@ -14,59 +15,143 @@ const NAV_LINKS = [
 ] as const;
 
 export function Header() {
+  const pathname = usePathname();
   const [activeId, setActiveId] = useState<string>("about");
+  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const clickLockRef = useRef<{ id: string; until: number } | null>(null);
+
+  const morphTransition = shouldReduceMotion
+    ? { duration: 0.01 }
+    : { duration: 0.48, ease: [0.22, 1, 0.36, 1] as const };
 
   useEffect(() => {
-    const sections = NAV_LINKS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
+    let rafId = 0;
 
-    if (sections.length === 0) return;
+    const updateNavState = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 48);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (pathname.startsWith("/projects")) {
+        setActiveId("projects");
+        return;
+      }
 
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveId(visible[0].target.id);
+      if (clickLockRef.current && performance.now() < clickLockRef.current.until) {
+        return;
+      }
+      clickLockRef.current = null;
+
+      if (
+        window.innerHeight + scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        setActiveId("contact");
+        return;
+      }
+
+      const triggerY = scrollY + Math.min(260, window.innerHeight * 0.32);
+      let currentId = "about";
+
+      for (const item of NAV_LINKS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const docTop = el.getBoundingClientRect().top + scrollY;
+        if (docTop <= triggerY) {
+          currentId = item.id;
         }
-      },
-      {
-        rootMargin: "-25% 0px -50% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      },
-    );
+      }
 
-    for (const sec of sections) {
-      observer.observe(sec);
-    }
+      setActiveId(currentId);
+    };
 
-    return () => observer.disconnect();
-  }, []);
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateNavState);
+      }
+    };
+
+    const clearLock = () => {
+      clickLockRef.current = null;
+    };
+
+    updateNavState();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("wheel", clearLock, { passive: true });
+    window.addEventListener("touchstart", clearLock, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.removeEventListener("wheel", clearLock);
+      window.removeEventListener("touchstart", clearLock);
+    };
+  }, [pathname]);
+
+  function handleNavClick(id: string) {
+    clickLockRef.current = { id, until: performance.now() + 1000 };
+    setActiveId(id);
+    setMenuOpen(false);
+  }
 
   return (
-    <header className="fixed inset-x-0 top-4 z-50 px-4">
-      <div className="mx-auto flex h-13 max-w-[940px] items-center justify-between gap-4 rounded-full border border-[var(--border)] bg-[var(--bg)]/80 px-5 shadow-sm backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* Full-width top backdrop & bottom hairline that smoothly fades out on scroll */}
+      <motion.div
+        aria-hidden="true"
+        initial={false}
+        animate={{ opacity: scrolled ? 0 : 1 }}
+        transition={morphTransition}
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-16 border-b border-[var(--border)] bg-[var(--bg)]/80 backdrop-blur-md"
+      />
+
+      {/* Constant page-aligned wrapper (matches .container-swiss margins, never jumps) */}
+      <div className="mx-auto w-full px-[clamp(20px,5vw,56px)]">
+        {/* Morphing bar: pure px transitions driven by Framer Motion */}
+        <motion.div
+          initial={false}
+          animate={{
+            y: scrolled ? 16 : 0,
+            maxWidth: scrolled ? 940 : 1280,
+            height: scrolled ? 52 : 64,
+            paddingLeft: scrolled ? 20 : 0,
+            paddingRight: scrolled ? 20 : 0,
+          }}
+          transition={morphTransition}
+          className="relative z-10 isolate mx-auto flex w-full items-center justify-between gap-4"
+        >
+          {/* Floating pill surface (always mounted with backdrop-blur-md, zero layer flash) */}
+          <motion.div
+            aria-hidden="true"
+            initial={false}
+            animate={{
+              opacity: scrolled ? 1 : 0,
+              scale: scrolled ? 1 : 0.985,
+            }}
+            transition={morphTransition}
+            className="pointer-events-none absolute inset-0 z-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg)]/85 shadow-lg backdrop-blur-md"
+          />
         <Link
           href="/"
-          onClick={() => setMenuOpen(false)}
-          className="font-mono text-sm font-semibold tracking-tight text-[var(--fg)] transition-opacity hover:opacity-75"
+          onClick={() => handleNavClick("about")}
+          className="relative z-10 font-mono text-sm font-semibold tracking-tight text-[var(--fg)] transition-opacity hover:opacity-75"
         >
-          Daffa.
+          Anargya
         </Link>
 
-        {/* Desktop scrollspy pill nav */}
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        {/* Desktop scrollspy nav */}
+        <nav aria-label="Primary" className="relative z-10 hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <Link
                 key={item.id}
                 href={item.href}
-                onClick={() => setActiveId(item.id)}
+                onClick={() => handleNavClick(item.id)}
                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   isActive
                     ? "text-[var(--fg)]"
@@ -76,17 +161,29 @@ export function Header() {
                 {isActive && (
                   <motion.span
                     layoutId="nav-active-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full border border-[var(--border-strong)] bg-[var(--surface)]"
-                  />
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.01 }
+                        : { type: "spring", stiffness: 380, damping: 32 }
+                    }
+                    className="pointer-events-none absolute inset-0 z-0"
+                  >
+                    <span
+                      className={`block h-full w-full rounded-full border border-[var(--border-strong)] bg-[var(--surface)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        scrolled
+                          ? "opacity-100 [transform:scale(1)]"
+                          : "opacity-0 [transform:scale(0.94)]"
+                      }`}
+                    />
+                  </motion.span>
                 )}
-                {item.label}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="relative z-10 flex items-center gap-2">
           <ThemeToggle />
           <button
             type="button"
@@ -98,36 +195,36 @@ export function Header() {
             {menuOpen ? "Close" : "Menu"}
           </button>
         </div>
-      </div>
+        </motion.div>
 
-      {/* Mobile dropdown */}
-      {menuOpen && (
-        <nav
-          aria-label="Mobile"
-          className="mx-auto mt-2 max-w-[940px] rounded-2xl border border-[var(--border)] bg-[var(--bg)]/95 p-4 shadow-xl backdrop-blur-md md:hidden"
-        >
-          <ul className="flex flex-col gap-2">
-            {NAV_LINKS.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  onClick={() => {
-                    setActiveId(item.id);
-                    setMenuOpen(false);
-                  }}
-                  className={`block rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
-                    activeId === item.id
-                      ? "bg-[var(--surface)] text-[var(--fg)]"
-                      : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+        {/* Mobile dropdown */}
+        {menuOpen && (
+          <nav
+            aria-label="Mobile"
+            className={`mx-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]/95 p-4 shadow-xl backdrop-blur-md md:hidden ${
+              scrolled ? "mt-6 max-w-[940px]" : "mt-2 max-w-[1280px]"
+            }`}
+          >
+            <ul className="flex flex-col gap-2">
+              {NAV_LINKS.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={item.href}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`block rounded-lg px-3 py-2 font-mono text-xs uppercase tracking-widest transition-colors ${
+                      activeId === item.id
+                        ? "bg-[var(--surface)] text-[var(--fg)]"
+                        : "text-[var(--fg-muted)] hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }

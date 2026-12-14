@@ -1,3 +1,5 @@
+import type { ProjectSlug } from "@/data/projects";
+
 export interface ExperienceItem {
   role: string;
   organization: string;
@@ -15,6 +17,8 @@ export interface SkillCardItem {
   name: string;
   subtitle: string;
   code: string;
+  projects?: ProjectSlug[];
+  usageNote?: string;
 }
 
 export const PROFILE = {
@@ -78,20 +82,61 @@ export const SKILL_GROUPS: SkillGroup[] = [
 ];
 
 export const SKILL_CARDS: SkillCardItem[] = [
-  { name: "Next.js", subtitle: "Full-Stack Framework", code: "NX" },
-  { name: "React.js", subtitle: "UI Library", code: "RE" },
-  { name: "TypeScript", subtitle: "Typed JavaScript", code: "TS" },
-  { name: "JavaScript", subtitle: "Web Language", code: "JS" },
-  { name: "Prisma ORM", subtitle: "Type-Safe ORM", code: "PR" },
-  { name: "PostgreSQL", subtitle: "Relational DB", code: "PG" },
-  { name: "MySQL", subtitle: "Relational DB", code: "SQ" },
-  { name: "Express.js", subtitle: "Node.js APIs", code: "EX" },
-  { name: "Laravel", subtitle: "PHP Framework", code: "LV" },
-  { name: "Java", subtitle: "Core OOP & DSA", code: "JV" },
-  { name: "PHP", subtitle: "Server Scripting", code: "PH" },
-  { name: "Linux", subtitle: "Debian & Ubuntu", code: "LX" },
-  { name: "Docker", subtitle: "Containers & Compose", code: "DK" },
-  { name: "Git", subtitle: "Version Control", code: "GT" },
-  { name: "Vercel", subtitle: "Cloud Deployment", code: "VC" },
-  { name: "n8n & Pinecone", subtitle: "Automation & Vector DB", code: "AI" },
+  { name: "Next.js", subtitle: "Full-Stack Framework", code: "NX", projects: ["bem-fh-unand"] },
+  {
+    name: "React.js",
+    subtitle: "UI Library",
+    code: "RE",
+    projects: ["bem-fh-unand", "sipas-malang"],
+  },
+  { name: "TypeScript", subtitle: "Typed JavaScript", code: "TS", projects: ["sipas-malang"] },
+  {
+    name: "JavaScript",
+    subtitle: "Web Language",
+    code: "JS",
+    projects: ["bem-fh-unand", "sipas-malang"],
+  },
+  { name: "Prisma ORM", subtitle: "Type-Safe ORM", code: "PR", projects: ["bem-fh-unand"] },
+  { name: "PostgreSQL", subtitle: "Relational DB", code: "PG", projects: ["bem-fh-unand"] },
+  {
+    name: "MySQL",
+    subtitle: "Relational DB",
+    code: "SQ",
+    usageNote: "Coursework & Relational Database Systems",
+  },
+  {
+    name: "Express.js",
+    subtitle: "Node.js APIs",
+    code: "EX",
+    usageNote: "Backend REST API Development",
+  },
+  {
+    name: "Laravel",
+    subtitle: "PHP Framework",
+    code: "LV",
+    usageNote: "PHP Full-Stack Web Applications",
+  },
+  { name: "Java", subtitle: "Core OOP & DSA", code: "JV", usageNote: "DSA Teaching Assistant & OOP" },
+  { name: "PHP", subtitle: "Server Scripting", code: "PH", usageNote: "Server-Side Web Development" },
+  { name: "Linux", subtitle: "Debian & Ubuntu", code: "LX", projects: ["debian-homelab"] },
+  { name: "Docker", subtitle: "Containers & Compose", code: "DK", projects: ["debian-homelab"] },
+  {
+    name: "Git",
+    subtitle: "Version Control",
+    code: "GT",
+    projects: ["bem-fh-unand", "sipas-malang", "pelitadesa-ai", "debian-homelab"],
+  },
+  {
+    name: "Vercel",
+    subtitle: "Cloud Deployment",
+    code: "VC",
+    projects: ["sipas-malang"],
+    usageNote: "Production hosting for SIPAS-Malang & web deployments",
+  },
+  {
+    name: "n8n & Pinecone",
+    subtitle: "Automation & Vector DB",
+    code: "AI",
+    projects: ["pelitadesa-ai"],
+  },
 ];

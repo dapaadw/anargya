@@ -2,17 +2,20 @@
 
 import {
   motion,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
-import { useRef } from "react";
+import Image from "next/image";
+import { useRef, useState } from "react";
 import { PROFILE } from "@/data/profile";
 
 export function AboutScrollReveal() {
   const trackRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const [isSettled, setIsSettled] = useState(false);
 
   const { scrollYProgress: rawProgress } = useScroll({
     target: trackRef,
@@ -25,10 +28,15 @@ export function AboutScrollReveal() {
     mass: 0.35,
   });
 
-  // Phase 1 (0.00 -> 0.30): Appear from bottom-center in grayscale
+  useMotionValueEvent(progress, "change", (latest) => {
+    const nextSettled = latest >= 0.74;
+    setIsSettled((prev) => (prev === nextSettled ? prev : nextSettled));
+  });
+
+  // Phase 1 (0.00 -> 0.30): Appear from bottom-center
   const portraitY = useTransform(progress, [0, 0.3], [220, 0]);
   const portraitOpacity = useTransform(progress, [0, 0.16], [0, 1]);
-  const portraitScale = useTransform(progress, [0, 0.3, 0.72], [0.76, 0.86, 1]);
+  const portraitScale = useTransform(progress, [0, 0.3, 0.72], [0.92, 0.96, 1]);
 
   // Phase 2 (0.30 -> 0.72): Flip 0deg -> 180deg while gliding from literal center to left
   const portraitRotateY = useTransform(progress, [0.3, 0.72], [0, 180]);
@@ -53,11 +61,11 @@ export function AboutScrollReveal() {
 
       <p className="max-w-[34ch] text-xl font-medium leading-snug tracking-[-0.02em] text-[var(--fg)] sm:text-2xl">
         I&apos;m Daffa, an Information Technology student building full-stack web platforms, AI
-        workflows, and Debian Linux systems.
+        workflows, and DevOps-driven infrastructure.
       </p>
 
       <p className="font-mono text-xs uppercase tracking-widest text-[var(--fg-muted)]">
-        {PROFILE.location} · UB IT &apos;28 · DSA Teaching Assistant
+        {PROFILE.location} · UB IT &apos;28
       </p>
 
       <div className="pt-2">
@@ -92,11 +100,15 @@ export function AboutScrollReveal() {
         {shouldReduceMotion ? (
           <div className="mx-auto flex w-full max-w-[920px] flex-col items-center gap-12 lg:flex-row lg:items-center lg:gap-14">
             <div className="w-full max-w-[360px] shrink-0 lg:w-[clamp(300px,28vw,370px)]">
-              <div className="aspect-[0.877] w-full overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
-                <img
+              <div className="relative aspect-[0.877] w-full overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
+                <Image
                   src="/images/portrait.jpg"
                   alt={PROFILE.name}
-                  className="h-full w-full object-cover object-[50%_68%]"
+                  fill
+                  sizes="(max-width: 1024px) 360px, 370px"
+                  quality={90}
+                  loading="eager"
+                  className="object-cover object-[50%_68%]"
                 />
               </div>
             </div>
@@ -107,11 +119,15 @@ export function AboutScrollReveal() {
             {/* Mobile static full-color portrait + bio */}
             <div className="grid w-full grid-cols-1 items-center gap-12 lg:hidden">
               <div className="flex justify-center">
-                <div className="aspect-[0.877] w-full max-w-[360px] overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
-                  <img
+                <div className="relative aspect-[0.877] w-full max-w-[360px] overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl">
+                  <Image
                     src="/images/portrait.jpg"
                     alt={PROFILE.name}
-                    className="h-full w-full object-cover object-[50%_68%]"
+                    fill
+                    sizes="(max-width: 1024px) 360px, 370px"
+                    quality={90}
+                    loading="eager"
+                    className="object-cover object-[50%_68%]"
                   />
                 </div>
               </div>
@@ -124,7 +140,7 @@ export function AboutScrollReveal() {
                 style={{
                   left: portraitLeft,
                   x: portraitX,
-                  perspective: "1200px",
+                  perspective: isSettled ? undefined : "1200px",
                 }}
                 className="absolute top-1/2 z-10 w-[clamp(300px,28vw,370px)] -translate-y-1/2"
               >
@@ -133,35 +149,65 @@ export function AboutScrollReveal() {
                     y: portraitY,
                     opacity: portraitOpacity,
                     scale: portraitScale,
-                    rotateY: portraitRotateY,
-                    transformStyle: "preserve-3d",
+                    rotateY: isSettled ? 0 : portraitRotateY,
+                    transformStyle: isSettled ? undefined : "preserve-3d",
                   }}
                   className="relative aspect-[0.877] w-full rounded-[24px] shadow-2xl"
                 >
-                  {/* Front Face: Grayscale */}
+                  {/* Front Face: Swiss Typographic "IT Undergraduate" Card */}
                   <div
-                    style={{ backfaceVisibility: "hidden" }}
-                    className="absolute inset-0 overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)]"
+                    style={{
+                      backfaceVisibility: "hidden",
+                      backgroundImage:
+                        "radial-gradient(var(--grid-dot) 1px, transparent 1px)",
+                      backgroundSize: "18px 18px",
+                    }}
+                    className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] p-7 sm:p-8 ${
+                      isSettled ? "hidden" : ""
+                    }`}
                   >
-                    <img
-                      src="/images/portrait.jpg"
-                      alt={`${PROFILE.name} monochrome portrait`}
-                      className="h-full w-full object-cover object-[50%_68%] grayscale contrast-[1.08]"
-                    />
+                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--fg-subtle)]">
+                      <span>01 / PROFILE</span>
+                      <span>UB &apos;28</span>
+                    </div>
+
+                    <div className="my-auto py-4">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--fg-subtle)]">
+                        {PROFILE.name}
+                      </p>
+                      <p className="mt-3 text-4xl font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--fg)] sm:text-[2.65rem]">
+                        IT
+                        <br />
+                        <span className="font-editorial italic font-normal">Undergraduate</span>
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--fg-subtle)]">
+                      <span>MALANG, ID</span>
+                      <span>SCROLL ↻</span>
+                    </div>
                   </div>
 
                   {/* Back Face: Full Color */}
                   <div
-                    style={{
-                      backfaceVisibility: "hidden",
-                      transform: "rotateY(180deg)",
-                    }}
+                    style={
+                      isSettled
+                        ? undefined
+                        : {
+                            backfaceVisibility: "hidden",
+                            transform: "rotateY(180deg)",
+                          }
+                    }
                     className="absolute inset-0 overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)]"
                   >
-                    <img
+                    <Image
                       src="/images/portrait.jpg"
                       alt={PROFILE.name}
-                      className="h-full w-full object-cover object-[50%_68%]"
+                      fill
+                      sizes="(max-width: 1024px) 360px, 370px"
+                      quality={90}
+                      loading="eager"
+                      className="object-cover object-[50%_68%]"
                     />
                   </div>
                 </motion.div>

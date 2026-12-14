@@ -1,17 +1,8 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { useRef } from "react";
+import { motion, type PanInfo, useReducedMotion } from "motion/react";
+import { type KeyboardEvent, useState } from "react";
 import { EXPERIENCE, type ExperienceItem } from "@/data/profile";
-
-const CARD_SURFACE_CLASS =
-  "relative overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] p-6 shadow-[0_-12px_40px_-16px_rgb(0_0_0/0.35),0_24px_48px_-24px_rgb(0_0_0/0.45)] sm:p-7";
 
 function ExperienceCardBody({
   entry,
@@ -21,119 +12,182 @@ function ExperienceCardBody({
   index: number;
 }) {
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-subtle)]">
-        <span>
-          {String(index + 1).padStart(2, "0")} · {entry.organization}
-        </span>
-        <span>{entry.period}</span>
+    <div className="flex h-full flex-col justify-between">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-subtle)]">
+          <span>
+            {String(index + 1).padStart(2, "0")} · {entry.organization}
+          </span>
+          <span>{entry.period}</span>
+        </div>
+
+        <h3 className="font-editorial mt-3 text-2xl font-medium tracking-tight text-[var(--fg)] sm:text-[1.75rem]">
+          {entry.role}
+        </h3>
+
+        <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">{entry.location}</p>
       </div>
 
-      <h3 className="font-editorial mt-2.5 text-2xl font-medium tracking-tight text-[var(--fg)] sm:text-[1.7rem]">
-        {entry.role}
-      </h3>
-
-      <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">{entry.location}</p>
-
-      <ul className="mt-4 space-y-2.5 border-t border-[var(--border)] pt-4 text-sm leading-relaxed text-[var(--fg-muted)]">
+      <ul className="mt-5 space-y-2.5 border-t border-[var(--border)] pt-5 text-sm leading-relaxed text-[var(--fg-muted)]">
         {entry.highlights.map((bullet) => (
           <li key={bullet} className="flex gap-2.5">
-            <span className="mt-0.5 text-[var(--fg-subtle)]" aria-hidden="true">
-              ✦
-            </span>
+            <span
+              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-subtle)]"
+              aria-hidden="true"
+            />
             <span>{bullet}</span>
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
 export function ExperienceDeck() {
-  const trackRef = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const shouldReduceMotion = useReducedMotion();
+  const total = EXPERIENCE.length;
 
-  const { scrollYProgress: rawProgress } = useScroll({
-    target: trackRef,
-    offset: ["start start", "end end"],
-  });
+  function goPrev() {
+    setActiveIndex((prev) => Math.max(0, prev - 1));
+  }
 
-  const progress = useSpring(rawProgress, {
-    stiffness: 130,
-    damping: 24,
-    mass: 0.3,
-  });
+  function goNext() {
+    setActiveIndex((prev) => Math.min(total - 1, prev + 1));
+  }
 
-  // Phase 1 (0.00 -> 0.18): Stacked first (Card 02 tucked behind Card 01, peeking 24px)
-  // Phase 2 (0.18 -> 0.78): Opens smoothly downward as user scrolls toward Skills
-  // Phase 3 (0.78 -> 1.00): Holds open, then unpins into Skills
-  const card2Y = useTransform(progress, [0, 0.18, 0.78], ["-100%", "-100%", "0%"]);
-  const card2Scale = useTransform(progress, [0, 0.18, 0.78], [0.95, 0.95, 1]);
-  const card2RotateX = useTransform(progress, [0, 0.18, 0.78], [-3, -3, 0]);
-  const card2ShadeOpacity = useTransform(progress, [0, 0.18, 0.78], [0.38, 0.38, 0]);
+  function handleDragEnd(
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) {
+    if (info.offset.x < -50 || info.velocity.x < -300) {
+      goNext();
+    } else if (info.offset.x > 50 || info.velocity.x > 300) {
+      goPrev();
+    }
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goPrev();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goNext();
+    }
+  }
 
   return (
     <section
-      ref={trackRef}
       id="experience"
-      className="relative scroll-mt-24 border-t border-[var(--border)] lg:h-[185vh]"
+      className="scroll-mt-24 border-t border-[var(--border)] py-20 md:py-28"
     >
-      <div className="py-20 lg:sticky lg:top-0 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-20">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h2 className="display-section-title text-[var(--fg)]">Experience</h2>
-          <p className="font-mono text-xs uppercase tracking-widest text-[var(--fg-subtle)]">
-            ({String(EXPERIENCE.length).padStart(2, "0")}) Roles
-          </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="display-section-title text-[var(--fg)]">Experience</h2>
+        <p className="font-mono text-xs uppercase tracking-widest text-[var(--fg-subtle)]">
+          ({String(total).padStart(2, "0")}) Roles
+        </p>
+      </div>
+
+      <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Experience"
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        className="mt-12 focus-visible:outline-none"
+      >
+        {/* Centered focus stage with subtle side peek */}
+        <div className="relative overflow-hidden py-4 md:[mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
+          <div className="relative mx-auto grid w-[88%] max-w-[720px] items-stretch sm:w-[82%] lg:w-full">
+            {EXPERIENCE.map((entry, idx) => {
+              const offset = idx - activeIndex;
+              const isActive = offset === 0;
+
+              return (
+                <motion.article
+                  key={entry.role}
+                  aria-hidden={!isActive}
+                  initial={false}
+                  animate={{
+                    x: `${offset * 98}%`,
+                    scale: isActive ? 1 : 0.9,
+                    opacity: isActive ? 1 : 0.42,
+                  }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0.01 }
+                      : { type: "spring", stiffness: 260, damping: 28 }
+                  }
+                  drag={isActive ? "x" : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  onDragEnd={isActive ? handleDragEnd : undefined}
+                  onClick={() => {
+                    if (!isActive) setActiveIndex(idx);
+                  }}
+                  style={{ zIndex: isActive ? 20 : 10 }}
+                  className={`col-start-1 row-start-1 select-none rounded-[24px] border bg-[var(--surface)] p-6 shadow-2xl transition-colors sm:p-8 ${
+                    isActive
+                      ? "cursor-grab border-[var(--border-strong)] active:cursor-grabbing"
+                      : "cursor-pointer border-[var(--border)] hover:opacity-65"
+                  }`}
+                >
+                  <ExperienceCardBody entry={entry} index={idx} />
+                </motion.article>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mx-auto mt-10 w-full max-w-[920px]">
-          {shouldReduceMotion ? (
-            <div className="flex flex-col gap-6">
-              {EXPERIENCE.map((entry, idx) => (
-                <div key={entry.role} className={CARD_SURFACE_CLASS}>
-                  <ExperienceCardBody entry={entry} index={idx} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <>
-              {/* Mobile static open cards */}
-              <div className="flex flex-col gap-6 lg:hidden">
-                {EXPERIENCE.map((entry, idx) => (
-                  <div key={entry.role} className={CARD_SURFACE_CLASS}>
-                    <ExperienceCardBody entry={entry} index={idx} />
-                  </div>
-                ))}
-              </div>
+        {/* Manual Controls */}
+        <div className="mt-8 flex items-center justify-center gap-5">
+          <button
+            type="button"
+            onClick={goPrev}
+            disabled={activeIndex === 0}
+            aria-label="Previous experience"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-sm text-[var(--fg)] transition-colors hover:border-[var(--fg)] hover:bg-[var(--fg)] hover:text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[var(--border-strong)] disabled:hover:bg-[var(--surface)] disabled:hover:text-[var(--fg)]"
+          >
+            ←
+          </button>
 
-              {/* Desktop stack-first, scroll-to-open deck */}
-              <div
-                className="hidden lg:flex lg:flex-col lg:gap-6"
-                style={{ perspective: "1200px" }}
-              >
-                <div className={`z-20 ${CARD_SURFACE_CLASS}`}>
-                  <ExperienceCardBody entry={EXPERIENCE[0]} index={0} />
-                </div>
-
-                <motion.div
-                  style={{
-                    y: card2Y,
-                    scale: card2Scale,
-                    rotateX: card2RotateX,
-                    transformOrigin: "50% 100%",
-                  }}
-                  className={`z-10 ${CARD_SURFACE_CLASS}`}
-                >
-                  <ExperienceCardBody entry={EXPERIENCE[1]} index={1} />
-                  <motion.span
-                    aria-hidden="true"
-                    style={{ opacity: card2ShadeOpacity }}
-                    className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] bg-black"
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Choose role">
+              {EXPERIENCE.map((entry, idx) => {
+                const selected = idx === activeIndex;
+                return (
+                  <button
+                    key={entry.role}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    aria-label={`Show ${entry.role}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      selected
+                        ? "w-8 bg-[var(--fg)]"
+                        : "w-2 bg-[var(--border-strong)] hover:bg-[var(--fg-muted)]"
+                    }`}
                   />
-                </motion.div>
-              </div>
-            </>
-          )}
+                );
+              })}
+            </div>
+            <span className="font-mono text-xs text-[var(--fg-subtle)]">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(total).padStart(2, "0")}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={goNext}
+            disabled={activeIndex === total - 1}
+            aria-label="Next experience"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface)] font-mono text-sm text-[var(--fg)] transition-colors hover:border-[var(--fg)] hover:bg-[var(--fg)] hover:text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[var(--border-strong)] disabled:hover:bg-[var(--surface)] disabled:hover:text-[var(--fg)]"
+          >
+            →
+          </button>
         </div>
       </div>
     </section>

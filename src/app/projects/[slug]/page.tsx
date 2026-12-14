@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PROJECTS, getProjectBySlug } from "@/data/projects";
@@ -99,17 +100,21 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
 
       {project.image && (
         <div className="mt-8 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
-          <div className="aspect-[16/9] w-full overflow-hidden">
-            <img
+          <div
+            className={`relative aspect-[16/9] w-full overflow-hidden ${
+              isN8n ? "bg-[#181818]" : isSipas ? "bg-[#f7faf8]" : ""
+            }`}
+          >
+            <Image
               src={project.image}
               alt={project.imageAlt ?? project.title}
-              className={`h-full w-full ${
-                isN8n
-                  ? "bg-[#181818] object-contain p-3"
-                  : isSipas
-                    ? "bg-[#f7faf8] object-contain p-3"
-                    : "object-cover object-top"
-              }`}
+              fill
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              quality={90}
+              loading="eager"
+              className={
+                isN8n || isSipas ? "object-contain p-3" : "object-cover object-top"
+              }
             />
           </div>
         </div>
@@ -147,18 +152,20 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
           </ul>
         </section>
 
-        <section className="grid grid-cols-1 gap-4 py-10 md:grid-cols-12">
-          <h2 className="font-editorial text-2xl font-medium text-[var(--fg)] md:col-span-4">
-            {project.image ? "Decisions" : "Notes"}
-          </h2>
-          <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-5 md:col-span-8">
-            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--fg-muted)]">
-              {project.tradeoffs.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        {project.tradeoffs && project.tradeoffs.length > 0 && (
+          <section className="grid grid-cols-1 gap-4 py-10 md:grid-cols-12">
+            <h2 className="font-editorial text-2xl font-medium text-[var(--fg)] md:col-span-4">
+              {project.image ? "Decisions" : "Notes"}
+            </h2>
+            <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-5 md:col-span-8">
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                {project.tradeoffs.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
       </div>
     </article>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { PROJECTS, type Project } from "@/data/projects";
@@ -34,18 +35,21 @@ function VisualProjectCard({
         {/* Media Frame */}
         <div className={`lg:col-span-7 ${reversed ? "lg:order-2" : "lg:order-1"}`}>
           <div className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-xl">
-            <div className="aspect-[16/10] w-full overflow-hidden">
+            <div
+              className={`relative aspect-[16/10] w-full overflow-hidden ${
+                isN8n ? "bg-[#181818]" : isSipas ? "bg-[#f7faf8]" : ""
+              }`}
+            >
               {project.image && (
-                <img
+                <Image
                   src={project.image}
                   alt={project.imageAlt ?? project.title}
-                  className={`h-full w-full ${
-                    isN8n
-                      ? "bg-[#181818] object-contain p-2"
-                      : isSipas
-                        ? "bg-[#f7faf8] object-contain p-2"
-                        : "object-cover object-top"
-                  }`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 760px"
+                  quality={90}
+                  className={
+                    isN8n || isSipas ? "object-contain p-2" : "object-cover object-top"
+                  }
                 />
               )}
             </div>
@@ -77,9 +81,10 @@ function VisualProjectCard({
             <ul className="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3.5 text-xs leading-relaxed text-[var(--fg-muted)]">
               {project.highlights.slice(0, 2).map((point) => (
                 <li key={point} className="flex gap-2">
-                  <span className="text-[var(--fg-subtle)]" aria-hidden="true">
-                    ✦
-                  </span>
+                  <span
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-subtle)]"
+                    aria-hidden="true"
+                  />
                   <span>{point}</span>
                 </li>
               ))}

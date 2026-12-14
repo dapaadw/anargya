@@ -39,9 +39,7 @@ export function HeroInteractive() {
           >
             <p>{PROFILE.headline}</p>
             <p className="sm:text-center">{PROFILE.location}</p>
-            <p className="sm:text-right">
-              B.CS IT · {PROFILE.expectedGraduation}
-            </p>
+            <p className="sm:text-right">IT Undergraduate</p>
           </motion.div>
 
           {/* Editorial bracketed statement */}
