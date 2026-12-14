@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Daffa Dwika Anargya — Developer Portfolio Starter
 
-## Getting Started
+Minimal, recruiter-focused developer portfolio built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**, featuring static project case-study routes, theme-aware SVG architecture diagrams, a multi-stage `Dockerfile`, and GitHub Actions CI.
 
-First, run the development server:
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verification
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
 
-## Learn More
+## Customization Roadmap
 
-To learn more about Next.js, take a look at the following resources:
+1. **Add Live & Repo Links (`src/data/projects.ts`):**
+   - Fill in `liveUrl` and `repoUrl` for `bem-fh-unand`, `pelitadesa-ai`, and `debian-homelab`.
+2. **Write Your Engineering Decisions (`src/data/projects.ts`):**
+   - Replace the `TODO:` entries in each project's `tradeoffs` array with real technical decisions, debugging lessons, and measurable outcomes you can explain in interviews.
+3. **Optional ATS CV Download:**
+   - Copy `Daffa_Dwika_Anargya_CV_ATS.pdf` into `public/cv.pdf` and add a download button in `src/app/page.tsx` when you want one-click CV downloads directly from the hero.
+4. **Update OpenGraph & Domain Metadata (`src/app/layout.tsx`):**
+   - Add `metadataBase: new URL("https://your-domain.vercel.app")` once deployed.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Vercel (Recommended)
+1. Push this `portfolio/` directory to a GitHub repository.
+2. Import the repository in Vercel and deploy (zero extra config required—`DOCKER_BUILD` is unset so Next.js uses Vercel's native build output).
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Docker (Self-Hosted / Debian Homelab)
+```bash
+docker build -t portfolio .
+docker run --rm -p 3000:3000 portfolio
+```
